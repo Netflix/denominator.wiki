@@ -84,6 +84,8 @@ rdata = findParser(row.column(3)).parse(row.column(4));
 ```
 RawData allows a simple pass-through
 ```
+import static denominator.model.rdata.RData.rawData;
+....
 rdata = rawData(row.column(4));
 ```
 
