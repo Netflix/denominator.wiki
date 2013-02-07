@@ -84,7 +84,7 @@ rdata = findParser(row.column(3)).parse(row.column(4));
 ```
 RawData allows a simple pass-through
 ```
-import static denominator.model.rdata.RData.rawData;
+import static denominator.model.rdata.RawData.rawData;
 ....
 rdata = rawData(row.column(4));
 ```
@@ -106,7 +106,7 @@ ResourceRecordSet.<AData> builder()
 ### Parsers
 When parsing a sequence of ResourceRecordSets, it is likely generic types are not available and the structure of the rdata is either unknown or not useful.  In this case, `ResourceRecordSet` must be supplied the well-known type or numerical typecode of the records.  Elements are added via usage of `RawData`.
 ```
-import static denominator.model.rdata.RData.rawData;
+import static denominator.model.rdata.RawData.rawData;
 ....
 ResourceRecordSet.<RawData> builder()
                  .name("www")
