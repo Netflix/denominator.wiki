@@ -52,7 +52,7 @@ ex. for `SOA` records, the data is complex.
 ```
 ResourceRecordSet.<SOA>builder().add(SOA.builder()
                                         .ns("ns.mynameserver.com.")
-                                        .email(root.ns.mynameserver.com.")
+                                        .email("root.ns.mynameserver.com.")
                                         .serial(2004123001)
                                         ....
                                         .build()).build();
