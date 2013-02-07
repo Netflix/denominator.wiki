@@ -56,27 +56,27 @@ We wish to reduce clutter where possible, For example, while technically `A.buil
 ### Field validation
 While all record data can be represented as an opaque string, well known types have formats specified in an RFC such as [rfc1035](http://tools.ietf.org/html/rfc1035).  For the types that can only have specific formats, we facilitate populating them in a type-safe way through builders.  Builders expose parameter names and allow us to validate fields are correct.  Denominator includes a number of common RData types to facilitate easy and safe construction of most records.
 
-ex. `A` rdata is simple, but is validatable.
+ex. `AData` is simple, but is validatable.
 ```
-rData = A.builder().address("1.2.3.4").build();
+rData = AData.builder().address("1.2.3.4").build();
 ```
 
-ex. `MX` rdata is structured with two mandatory parts.
+ex. `MXData` is structured with two mandatory parts.
 ```
-rData = MX.builder().preference(2).exchange("server2.mydomain.com.").build();
+rData = MXData.builder().preference(2).exchange("server2.mydomain.com.").build();
 ```
-ex. `SOA` rdata is complex.
+ex. `SOAData` is complex.
 ```
-rData = SOA.builder()
-           .ns("ns.mynameserver.com.")
-           .email("root.ns.mynameserver.com.")
-           .serial(2004123001)
-           ....
-           .build();
+rData = SOAData.builder()
+               .ns("ns.mynameserver.com.")
+               .email("root.ns.mynameserver.com.")
+               .serial(2004123001)
+               ....
+               .build();
 ```
 
 ### Handling Raw Data (Parsers)
-Most users will employ type-safe classes such as `SOAData` to construct record data.  Parsers, on the other hand, will likely want to opt-out of the type safe classes for simplicity.  For example, it is a common case simply to pass records from one source to another.  Converting to narrowed java types isn't necessary in this case, and attempts to do so would result is a large switch statement or complex factory lookup code.  To facilitate encapsulating raw record data, denominator has a type `RawData`.  `RawRData` simply implements RData and forwards all common methods to its string.
+Many users will employ type-safe classes such as `SOAData` to construct record data.  Others, for example those writing parsers, may wish to opt-out of the type safe classes.  For example, it is a common case simply to pass records from one source to another.  Converting to narrowed java types isn't necessary in this case, and attempts to do so would result is a large switch statement or complex factory lookup code.  To facilitate encapsulating raw record data, denominator has a type `RawData`.  `RawData` simply implements RData and forwards all common methods to its string.
 
 Ex. instead of the more verbose and high maintenance approach of type-specific lookups
 ```
@@ -93,7 +93,7 @@ The denominator `ResourceRecordSet` class implements `Set<T extends RData>` addi
 
 ex.
 ```
-ResourceRecordSet.<A>builder()
+ResourceRecordSet.<AData> builder()
                  .name("www")
                  .ttl(3600)
                  .add(a().address("192.168.254.3"))
