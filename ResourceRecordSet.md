@@ -25,7 +25,7 @@ It is possible to create records that do not have well-known types like `AAAA`. 
 In cases where the type of records is not considered when constructing record sets, a simple portable builder is employed, and multiple calls to `add()` add more records.
 ex.
 ```
-ResourceRecordSet.builder().type(1).add("1.2.3.4").add("1.2.3.5").build();
+ResourceRecordSet.builder().type(1).ttl(3600).add("1.2.3.4").add("1.2.3.5").build();
 ```
 This style will be used by conversion functions.
 
