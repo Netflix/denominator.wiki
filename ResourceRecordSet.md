@@ -6,12 +6,14 @@ A Resource Record Set is what is signed when DNS providers implement DNSSEC.  As
 
 For example, the following is a resource record set which contains all ipv4 addresses associated with `www` in the zone `foo.com.` aka `www.foo.com`
 ```
-name          class   type    value
+name          class   type    rdata
 
 www           IN      A       192.168.254.3
 www           IN      A       192.168.254.4
 www           IN      A       192.168.254.5
 ```
+
+The denominator `ResourceRecordSet` class implements `Set<T extends RData>` adding fields including `name`, `class`, `type`, and `ttl`. 
 
 ## Record Types
 ### Type Codes are not Enums
@@ -32,11 +34,26 @@ While all record data can be represented as an opaque string, well known types h
 
 ex. for `A` records, the data is simple, but is validatable.
 ```
-ResourceRecordSet.aBuilder().address("1.2.3.4").address("1.2.3.5").build();
+import static denominator.model.rdata.A.address;
+...
+ResourceRecordSet.<A>builder().add(address("1.2.3.4"))
+                              .add(address("1.2.3.5")).build();
 ```
 
 ex. for `MX` records, the data has two mandatory parts.
 ```
-ResourceRecordSet.mxBuilder().preference(1).exchange("mydomain.com.")
-                             .preference(2).exchange("server2.mydomain.com.").build();
+import static denominator.model.rdata.MX.preferenceforExchange;
+...
+ResourceRecordSet.<MX>builder().add(preferenceforExchange(1, "mydomain.com."))
+                               .add(preferenceforExchange(2, "server2.mydomain.com.")).build();
+```
+
+ex. for `SOA` records, the data is complex.
+```
+ResourceRecordSet.<SOA>builder().add(SOA.builder()
+                                        .ns("ns.mynameserver.com.")
+                                        .email(root.ns.mynameserver.com.")
+                                        .serial(2004123001)
+                                        ....
+                                        .build()).build();
 ```
