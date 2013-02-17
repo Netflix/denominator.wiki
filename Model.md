@@ -83,13 +83,13 @@ public class AData implements RData {
 }
 ```
 ### Unknown records are permitted
-Master format [section 5.1](from http://tools.ietf.org/html/rfc1035) shows that over the wire, types represented in text as `AAAA` are passed by value (in this case the unsigned 16bit int `28`).  It is possible to create records that do not have well-known types and use [numeric values](http://www.iana.org/assignments/dns-parameters/dns-parameters.xml#dns-parameters-3) typically in `258-32767`.      Denominator does not use the binary format, it uses textual record format.  Accordingly, we follow [RFC 3597](http://tools.ietf.org/html/rfc3597), which suggests an unknown record's type is literally `TEXT` with a suffix of the numeric code.
+Master format [section 5.1](from http://tools.ietf.org/html/rfc1035) shows that over the wire, types represented in text as `AAAA` are passed by value (in this case the unsigned 16bit int `28`).  It is possible to create records that do not have well-known types and use [numeric values](http://www.iana.org/assignments/dns-parameters/dns-parameters.xml#dns-parameters-3) typically in `258-32767`.      Denominator does not use the binary format, it uses textual record format.  Accordingly, we follow [RFC 3597](http://tools.ietf.org/html/rfc3597), which suggests an unknown record's type is literally `TYPE` with a suffix of the numeric code.
 ```
 public class UknownData implements RData {
     ...
 
     public String getType() {
-        return "TEXT" + getTypeValue();
+        return "TYPE" + getTypeValue();
     }
 }
 ```
