@@ -1,1 +1,4 @@
-Welcome to the denominator wiki!
+Welcome to the denominator wiki!  Here are some topics of interest:
+
+[Model](https://github.com/Netflix/denominator/wiki/Model)
+[CLI](https://github.com/Netflix/denominator/tree/master/denominator-cli)
