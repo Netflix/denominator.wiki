@@ -13,6 +13,7 @@ The following chart compares known features relevant to Denominator by several c
 | Anycast | [Yes](http://aws.amazon.com/route53/faqs/#Route_53_anycast) | [Yes](http://www.neustar.biz/enterprise/dns-services/how-external-dns-works) | [Yes](http://dyn.com/dns/dynect-managed-dns/) | [Yes](https://web.easydns.com/feature_list.php) | [Yes](http://www.dnsmadeeasy.com/technology/network/) | [Yes](http://www.rackspace.com/cloud/dns/) |
 | IPv6 | [AAAA PTR](http://aws.amazon.com/route53/faqs/#Support_for_IPv6) | [AAAA, PTR](https://www.ultradns.net/api/NUS_API_XML.pdf) | [Yes](http://dyn.com/dns/dynect-managed-dns/) | [Yes](https://web.easydns.com/feature_list.php) | [NS Address, AAAA](http://www.dnsmadeeasy.com/support/faqs/#ipv6) | [AAAA PTR](http://docs.rackspace.com/cdns/api/v1.0/cdns-devguide/content/Add_Records-d1e4895.html) |
 | Pricing | [Fee](http://aws.amazon.com/route53/pricing/) | [Fee](http://www.dnscomparison.com/ultraprice.html) | [Fee](http://dyn.com/dns/dynect-managed-dns/) | [Fee](https://web.easydns.com/enterprise_dns/?icode=enterprise) | [Fee](http://www.dnsmadeeasy.com/pricing/pricing-page/) | [Free](http://www.rackspace.com/cloud/dns/) |
+| Zone scope | account | global | global |
 
 ### Route53
 
