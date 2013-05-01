@@ -62,7 +62,7 @@ For example, the following are identical:
 ```java
 MXData.create(10, "mx.denominator.io.").getPreference();
 MXData.create(10, "mx.denominator.io.").get("preference");
-ImmutableMap.<String, Object> of("preference", UnsignedInteger.fromIntBits(10), "exchange",  "mx.denominator.io.").get("preference");
+ImmutableMap.<String, Object> of("preference", 10, "exchange",  "mx.denominator.io.").get("preference");
 
 ```
 ## Profiles
