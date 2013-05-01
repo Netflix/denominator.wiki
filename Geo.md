@@ -9,7 +9,7 @@ This design of our geo support came via issue #90 and discussions such as [googl
 
 ## Geo Profile
 `Geo` is a profile which indicates directional dns support.  This type contains the following fields:
-  * name: group name chosen by the user. ex. `US-East`
+  * group: group name chosen by the user. ex. `US-East`
   * regions: subset of regions defined by the system.  ex. `"South America" :["Colombia", "Ecuador"...` in ultradns
 
 ## GeoResourceRecordSetApi
