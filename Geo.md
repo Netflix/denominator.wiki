@@ -1,7 +1,7 @@
 ## Overview
 Denominator supports geo (directional) record sets.  Unlike normal case, where there's only a single record set per name and type, geo record sets must also differentiate by group.  This group designates the territories which can view the set, such as `Japan`.  In practice, only one geo record set is visible to a resolver.  Which is chosen corresponds to the well-known location of the subnet of the ISP in use.  As such, you can think of geo record sets as server-side profiles, which contain the policies used to serve up names conditionally based on client information.
 
-For example, consider the following tuples: [www.mysite.com CNAME US], [www.mysite.com CNAME EU], [www.mysite.com CNAME Fallback].  If I'm requesting the name of `www.mysite.com` from Comcast in San Francisco, it is very likely I'll receive the data from the `US` group.
+For example, consider the following tuples: [www.mysite.com CNAME US], [www.mysite.com CNAME EU], [www.mysite.com CNAME Others].  If I'm requesting the name of `www.mysite.com` from Comcast in San Francisco, it is very likely I'll receive the data from the `US` group.
 
 ## Design
 
