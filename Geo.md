@@ -81,7 +81,7 @@ Ex. to affect the europe CNAME of allen.geo.denominator.io., the following will 
 ```
 
 ## Unsupported
-  * noResponse: explicitly answers that the record is not present for the regions applied
+  * noResponse: queries for this record will not be answered within the regions applied
   * unconfiguredRegions: we just enumerate the territories as opposed to making a special group, so far.
   * region -> territory value portability.  There are [many differences](https://gist.github.com/adriancole/5454927) between ultradns and dynect region codes.  The effort to make them portable is out of scope for this pull request.
 
