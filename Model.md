@@ -65,3 +65,5 @@ MXData.create(10, "mx.denominator.io.").get("preference");
 ImmutableMap.<String, Object> of("preference", UnsignedInteger.fromIntBits(10), "exchange",  "mx.denominator.io.").get("preference");
 
 ```
+## Profiles
+`ResourceRecordSet.getProfiles()` is a list of maps, where the key `type` is set to a well-known value, typically the lowercase name of the profile.  For example, `Geo` extends from map, and its value of `type` is `geo`.  A client sees at most one ResourceRecordSet for a record name and type using tools like dig.  Profiles control controls the conditions under which the records is visible to the client.  Hence, `ResourceRecordSet` with different profiles are meaningfully distinct and may repeat for the same name, type query.
