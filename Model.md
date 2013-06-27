@@ -4,6 +4,9 @@ A Zone contains resource records.  Resource records with the same name, class, a
 ## Immutability
 Denominator employs immutable style.  This implies that all parameters are passed at once to a constructor.  It is widely recognized that factory methods and builders are preferred to constructors since they can hint the names of the parameters.  
 
+## Zone
+A zone is roughly analogous to a subdomain.  Its `name` might be something like `denominator.io` or with trailing dot `denominator.io.` depending on the provider.  When present, `Zone.id()` suggests duplicate zones may exist.
+
 ## ResourceRecordSet
 A Resource Record Set is what is signed when DNS providers implement DNSSEC.  As DNSSEC is a feature denominator supports, when we list Resource Records, we are actually listing Resource Record Sets.  
 
@@ -66,4 +69,7 @@ ImmutableMap.<String, Object> of("preference", 10, "exchange",  "mx.denominator.
 
 ```
 ## Profiles
-`ResourceRecordSet.getProfiles()` is a list of maps, where the key `type` is set to a well-known value, typically the lowercase name of the profile.  For example, `Geo` extends from map, and its value of `type` is `geo`.  A client sees at most one ResourceRecordSet for a record name and type using tools like dig.  Profiles control controls the conditions under which the records is visible to the client.  Hence, `ResourceRecordSet` with different profiles are meaningfully distinct and may repeat for the same name, type query.
+`ResourceRecordSet.profiles()` is a list of maps, where the key `type` is set to a well-known value, typically the lowercase name of the profile.  For example, `Geo` extends from map, and its value of `type` is `geo` and its `regions` field is a multimap describing the territories it applies to.  `Weighted` is another profile, and its `weight` field determines the fraction of traffic it receives.
+
+## Qualifier
+A client sees at most one ResourceRecordSet for a record name and type using tools like dig.  When present,`ResourceRecordSet.qualifier()` indicates there exist profiles which control conditions under which the records is visible to the client.  Hence, `ResourceRecordSet` with different qualifiers are meaningfully distinct and may repeat for the same name, type query.
