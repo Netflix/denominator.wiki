@@ -1,5 +1,5 @@
 ## Overview
-Denominator supports geo (directional) record sets.  Unlike normal case, where there's only a single record set per name and type, geo record sets must also differentiate by group.  This group designates the territories which can view the set, such as `Japan`.  In practice, only one geo record set is visible to a resolver.  Which is chosen corresponds to the well-known location of the subnet of the ISP in use.  As such, you can think of geo record sets as server-side profiles, which contain the policies used to serve up names conditionally based on client information.
+Denominator supports geo (directional) record sets.  Unlike normal case, where there's only a single record set per name and type, geo record sets must also differentiate by qualifier (`ResourceRecordSet.qualifier()`).  This qualifier is a friendly name for a map of territories (`Geo.territories()`) which can view the set, such as `Japan`.  In practice, only one geo record set is visible to a resolver.  Which is chosen corresponds to the well-known location of the subnet of the ISP in use.  As such, you can think of geo record sets as server-side profiles, which contain the policies used to serve up names conditionally based on client information.
 
 For example, consider the following tuples: [www.mysite.com CNAME US], [www.mysite.com CNAME EU], [www.mysite.com CNAME Others].  If I'm requesting the name of `www.mysite.com` from Comcast in San Francisco, it is very likely I'll receive the data from the `US` group.
 
@@ -7,51 +7,61 @@ For example, consider the following tuples: [www.mysite.com CNAME US], [www.mysi
 
 This design of our geo support came via issue #90 and discussions such as [google group](https://groups.google.com/forum/?hl=en&fromgroups=#!topic/denominator-dev/oddeyVWDCiI).  Read-only support was added in issue #121.
 
+## Supported Record Types
+Types supported for geo configs are typically a subset of normal records. `Provider.profileToRecordTypes()` for key `geo` indicates what is supported, and checking this value allows you to safeguard code.
+
 ## Geo Profile
-`Geo` is a profile which indicates directional dns support.  This type contains the following fields:
-  * group: group name chosen by the user. ex. `US-East`
+`ResourceRecordSet.qualifier()` indicates the group name chosen by the user. ex. `US-East`
+
+`Geo` is a profile which indicates directional dns support.  This type contains the following field:
   * regions: subset of regions defined by the system.  ex. `"South America" :["Colombia", "Ecuador"...` in ultradns
 
 ## GeoResourceRecordSetApi
 optionally exposed if the provider supports it.  Similar to `ResourceRecordSetApi`, except that name and type are ambiguous.  For example, there could be a separate rrset for the CNAME www.foo.com. for US-East and US-West profiles.
 
-### getSupportedTypes
-record types supported for geo configs are typically a subset of normal records.  We need to expose what is supported, so that those attempting to list across all types can safeguard their code.
-
-### getSupportedRegions
+### supportedRegions
 There are [many differences](https://gist.github.com/adriancole/5454927) between ultradns and dynect region codes.  This will help validate changes that would otherwise result in errors, such as mis-spelling `Alabama` as `alabama`
 
-### applyTTLToNameTypeAndGroup
+## Common commands
+### Change TTL for a group of regions
 When readying for a change in territories, lowering the TTL will give most clients the chance to pick up changes faster, at the expense of more DNS hits on the servers.  Typically, this command is used for a planned change, and is reverted back once the change completes.
 
 ex.  the following will apply the ttl 600 if not already set:
+```java
+ResourceRecordSet<?> rrset = geoApi.getByNameTypeAndQualifier("srv.denominator.io.", "CNAME", "Europe").get();
+geoApi.put(ResourceRecordSet.builder()
+                            .name(rrset.name())
+                            .type(rrset.type())
+                            .qualifier(rrset.qualifier().get())
+                            .ttl(600)
+                            .profile(rrset.profiles())
+                            .addAll(rrset.rdata()).build());
 ```
-geoApi.applyTTLToNameTypeAndGroup(600, "srv.denominator.io.", "CNAME", "Europe");
-```
-
-### applyRegionsToNameTypeAndGroup
+### Change a region group
 Region mapping changes can be useful for AB testing, cautiously rolling out new versions of software, dealing with jurisdictionally sensitive apps, and multi-region issues such as failover.  Regions in denominator are represented by a `Multimap` where the key is the coarse grained territories and the values are sub-territories.  For example, in UltraDNS, the region `United States (US)` contains a list of states (ex. `Utah`) and territories such as `Armed Forces Americas`.  The `applyRegionsToNameTypeAndGroup` command allows you to update the region mappings corresponding to a geo group.
 
 ex.  the following will remove Utah from the regions
-```
+```java
 import static com.google.common.base.Predicates.equalTo;
 import static com.google.common.base.Predicates.not;
 import static com.google.common.collect.Multimaps.filterValues
-import static denominator.model.ResourceRecordSets.toProfile;
+import static denominator.model.profile.Geo.asGeo;
 ...
-existing = geoApi.getByNameTypeAndGroup("srv.denominator.io.", "CNAME", "US-West");
-Geo existingGeo = toProfile(Geo.class).apply(existing);
-Multimap<String, String> update = filterValues(existingGeo.getRegions(), not(equalTo("Utah")));
+ResourceRecordSet<?> rrset = geoApi.getByNameTypeAndQualifier("srv.denominator.io.", "CNAME", "US-West").get();
 
-// note you should always check your updates
-// they must be a filtered view of geoApi.getSupportedRegions()
+Multimap<String, String> update = filterValues(asGeo.apply(existing).regions(), not(equalTo("Utah")));
 
-geoApi.applyRegionsToNameTypeAndGroup(update, "srv.denominator.io.", "CNAME", "US-West");
+geoApi.put(ResourceRecordSet.builder()
+                            .name(rrset.name())
+                            .type(rrset.type())
+                            .qualifier(rrset.qualifier().get())
+                            .ttl(rrset.ttl().orNull())
+                            .profile(Geo.create(update))
+                            .addAll(rrset.rdata()).build());
 ```
 
-
 ## AllProfileResourceRecordSetApi
-There are significantly more web service operations required to aggregate all record sets on most providers.  Typically, there's an operation to list normal record sets, and then a series of operations to query specialized pools used for geo-config.  The `AllProfileResourceRecordSetApi` is introduced for a couple reasons.  One is that we don't want to complicate portability and coding of "normal" denominator providers by renaming `ResourceRecordSetApi` to `NormalResourceRecordSetApi`.  Further, since profiles can allow for duplication on the query `[name, type]`, we cannot support the method `ResourceRecordSetApi.getByNameAndType` safely, and instead have to allow it to expose duplicates via `AllProfileResourceRecordSetApi.listByNameAndType`.  For example, the site `www.denominator.io` of type `CNAME` could be ambigious, if it had a profile for multiple regions, such as `US-West` and `EU-West`.  Since profiles make life a little more difficult, and this complexity isn't valid for "normal" records, we left `ResourceRecordSetApi` alone, and added an similarly named class to expose "all" stuff.
+There are significantly more web service operations required to aggregate all record sets on most providers.  Typically, there's an operation to list normal record sets, and then a series of operations to query specialized pools used for geo-config.  The `AllProfileResourceRecordSetApi` is introduced for a couple reasons.  One is that we don't want to complicate portability and coding of "normal" denominator providers by renaming `ResourceRecordSetApi` to `BasicResourceRecordSetApi`.  Further, since profiles can allow for duplication on the query `[name, type]`, we cannot support the method `ResourceRecordSetApi.getByNameAndType` safely, and instead have to allow it to expose duplicates via `AllProfileResourceRecordSetApi.listByNameAndType`.  For example, the site `www.denominator.io` of type `CNAME` could be ambigious, if it had a profile for multiple regions, such as `US-West` and `EU-West`.  Since profiles make life a little more difficult, and this complexity isn't valid for "normal" records, we left `ResourceRecordSetApi` alone, and added an similarly named class to expose "all" stuff.
 
 ## Command-line
 The command-line has been extended to add operations for the group `geo`.
@@ -73,11 +83,11 @@ www2.geo.denominator.io.                          A      300   192.0.2.1 alazona
 ```
 
 ## Testing
-In order to run tests, you'll need to pass an additional parameter describing the rrset which is ok to affect to `./gradlew clean test install`
+In order to run tests, you'll need to pass an additional parameter describing the zone which is ok to affect to `./gradlew clean test install`
 
-Ex. to affect the europe CNAME of allen.geo.denominator.io., the following will work.
+Ex. to affect the zone `geo.denominator.io.`
 ```
--Dultradns.rrset-geo=zone=geo.denominator.io.,name=allen.geo.denominator.io.,type=CNAME,group=europe
+-Dultradns.zone=geo.denominator.io.
 ```
 
 ## Unsupported
