@@ -1,10 +1,10 @@
 Welcome to the denominator wiki!  Here are some topics of interest:
 
 * [Model](https://github.com/Netflix/denominator/wiki/Model)
-* [CLI](https://github.com/Netflix/denominator/tree/master/denominator-cli)
+* [CLI](https://github.com/Netflix/denominator/tree/master/cli)
 * [Providers](https://github.com/Netflix/denominator/wiki/Providers)
 * Profiles
   * [Geo](https://github.com/Netflix/denominator/wiki/Geo)
   * [Weighted](https://github.com/Netflix/denominator/wiki/Weighted)
 * Examples
-  * [Android](https://github.com/Netflix/denominator/tree/master/examples/denominator-example-android)
+  * [Android](https://github.com/Netflix/denominator/tree/master/example-android)
