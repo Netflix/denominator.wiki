@@ -6,5 +6,7 @@ Welcome to the denominator wiki!  Here are some topics of interest:
 * Profiles
   * [Geo](https://github.com/Netflix/denominator/wiki/Geo)
   * [Weighted](https://github.com/Netflix/denominator/wiki/Weighted)
+* Development
+  * [Adding new providers](https://github.com/Netflix/denominator/wiki/Adding-new-Providers)
 * Examples
   * [Android](https://github.com/Netflix/denominator/tree/master/example-android)
