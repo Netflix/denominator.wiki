@@ -8,5 +8,6 @@ Welcome to the denominator wiki!  Here are some topics of interest:
   * [Weighted](https://github.com/Netflix/denominator/wiki/Weighted)
 * Development
   * [Adding new providers](https://github.com/Netflix/denominator/wiki/Adding-new-Providers)
+  * [Releasing Denominator](https://github.com/Netflix/denominator/wiki/Releasing-Denominator)
 * Examples
   * [Android](https://github.com/Netflix/denominator/tree/master/example-android)
